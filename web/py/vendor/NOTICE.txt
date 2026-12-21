@@ -1,0 +1,4 @@
+Pure-Python dependencies bundled so the page does not need PyPI at runtime:
+  luaparser 4.2.0                 (MIT)     https://github.com/boolangery/py-lua-parser
+  antlr4-python3-runtime 4.13.2   (BSD-3)   https://github.com/antlr/antlr4
+  multimethod 2.1                 (Apache-2.0) https://github.com/coady/multimethod
