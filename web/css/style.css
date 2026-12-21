@@ -1,0 +1,25 @@
+:root { color-scheme: dark; --bg:#14121c; --card:#1f1b2e; --line:#38325a; --fg:#eceaf7; --muted:#9a94b8; --accent:#ff5fa2; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,sans-serif; }
+header { display:flex; gap:16px; align-items:center; max-width:860px; margin:0 auto; padding:28px 16px 8px; }
+header h1 { margin:0; font-size:26px; } header small { color:var(--muted); font-size:14px; } header p { margin:2px 0 0; color:var(--muted); }
+main { max-width:860px; margin:0 auto; padding:8px 16px 24px; display:grid; gap:16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 20px; }
+h2 { margin:0 0 12px; font-size:17px; }
+.muted { color:var(--muted); }
+button, .button { background:#2c2745; color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:8px 14px; font:inherit; cursor:pointer; text-decoration:none; display:inline-block; }
+button:hover:not(:disabled), .button:hover { border-color:var(--accent); }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.primary { background:var(--accent); border-color:var(--accent); color:#1a0b14; font-weight:600; }
+#drop { border:2px dashed var(--line); border-radius:10px; text-align:center; padding:20px; }
+#drop p { margin:4px 0; } #drop.over { border-color:var(--accent); background:#2a2040; }
+.presets { display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:12px; }
+.options { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+fieldset { border:1px solid var(--line); border-radius:8px; margin:0; padding:8px 12px; display:flex; flex-direction:column; gap:2px; }
+label.sub { padding-left:20px; } label:has(:disabled) { opacity:.45; }
+.actions { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+progress { width:100%; margin-top:12px; accent-color:var(--accent); }
+#result { margin-top:12px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; } #result p { flex-basis:100%; margin:0; }
+#log { background:#0e0c15; border:1px solid var(--line); border-radius:8px; padding:10px; margin:12px 0 0; height:240px; overflow:auto; font:12px/1.4 ui-monospace,monospace; white-space:pre-wrap; }
+#log .WARNING { color:#ffd166; } #log .ERROR, #log .CRITICAL { color:#ff6b6b; }
+footer { max-width:860px; margin:0 auto; padding:0 16px 32px; color:var(--muted); font-size:13px; } footer a { color:var(--accent); }

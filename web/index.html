@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FNF Porter Web</title>
+<link rel="icon" href="assets/big-icon.webp">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <img src="assets/big-icon.webp" alt="" width="56" height="56">
+  <div>
+    <h1>FNF Porter <small id="version"></small></h1>
+    <p>Port Psych Engine mods to the Friday Night Funkin' base game. Everything runs in your browser: your files are never uploaded.</p>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="input-card">
+    <h2>1. Your Psych Engine mod</h2>
+    <div id="drop" tabindex="0">
+      <p><strong>Drop the mod folder or a .zip here</strong></p>
+      <p class="muted">or</p>
+      <button id="pick-folder" type="button">Select folder…</button>
+      <button id="pick-zip" type="button">Select .zip…</button>
+      <input id="folder-input" type="file" webkitdirectory multiple hidden>
+      <input id="zip-input" type="file" accept=".zip" hidden>
+    </div>
+    <p id="mod-summary" class="muted">No mod selected.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. What to convert</h2>
+    <div class="presets" id="presets">
+      <label><input type="radio" name="preset" value="charts"> Only Charts</label>
+      <label><input type="radio" name="preset" value="audio"> Only Audio</label>
+      <label><input type="radio" name="preset" value="chars"> Only Characters</label>
+      <label><input type="radio" name="preset" value="stages"> Only Stages</label>
+      <label><input type="radio" name="preset" value="full" checked> Full Mod</label>
+      <label><input type="radio" name="preset" value="custom"> Custom</label>
+    </div>
+    <div class="options" id="options">
+      <fieldset data-group="charts"><label title="Convert every chart in /data/"><input type="checkbox" id="charts"> <b>Charts</b></label>
+        <label class="sub" title='Play Animation, Alt Animation and Change Character events (adds a module file)'><input type="checkbox" id="events"> Events</label></fieldset>
+      <fieldset data-group="songs"><label title="Copy audio files"><input type="checkbox" id="songs"> <b>Audio</b></label>
+        <label class="sub"><input type="checkbox" id="insts"> Instrumentals</label>
+        <label class="sub"><input type="checkbox" id="voices"> Voices</label>
+        <label class="sub"><input type="checkbox" id="music"> Music</label>
+        <label class="sub"><input type="checkbox" id="sounds"> Sounds</label>
+        <label class="sub" title='Splits Voices.ogg into player/opponent files using the chart (needs Charts). Downloads ffmpeg.wasm (~30 MB) the first time.'><input type="checkbox" id="vocalsplit"> Vocal Split</label></fieldset>
+      <fieldset data-group="chars"><label><input type="checkbox" id="chars"> <b>Characters</b></label>
+        <label class="sub" title="Also generates Freeplay icons (needs the .json files)"><input type="checkbox" id="icons"> Health Icons</label>
+        <label class="sub"><input type="checkbox" id="jsons"> .json files</label>
+        <label class="sub"><input type="checkbox" id="charassets"> Assets</label></fieldset>
+      <fieldset data-group="weeks"><label><input type="checkbox" id="weeks"> <b>Weeks</b></label>
+        <label class="sub"><input type="checkbox" id="props"> Menu Characters (Props)</label>
+        <label class="sub"><input type="checkbox" id="titles"> Week Images (Titles)</label>
+        <label class="sub"><input type="checkbox" id="levels"> Levels</label></fieldset>
+      <fieldset><label><input type="checkbox" id="stages"> <b>Stages</b></label>
+        <label><input type="checkbox" id="meta"> <b>Pack Meta</b></label>
+        <label><input type="checkbox" id="images"> <b>Images</b></label></fieldset>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Convert</h2>
+    <div class="actions">
+      <button id="convert" class="primary" type="button" disabled>Convert</button>
+      <span id="status" class="muted">Loading Python…</span>
+    </div>
+    <progress id="progress" max="100" hidden></progress>
+    <div id="result" hidden>
+      <p>Done! Unzip the folder into your base game's <code>mods</code> folder.</p>
+      <a id="download" class="button primary" download>Download converted mod</a>
+      <button id="download-log" type="button">Download log</button>
+    </div>
+    <pre id="log" aria-live="polite"></pre>
+  </section>
+</main>
+
+<footer>
+  <a href="https://github.com/gusborg88/fnf-porter/issues/new/choose" target="_blank" rel="noopener">Report an issue</a> ·
+  <a href="https://gamebanana.com/tools/16982" target="_blank" rel="noopener">GameBanana</a> ·
+  Licensed CC-BY-NC 4.0 by Gusborg, tposejank, BombasticTom &amp; VocalFan. Audio splitting uses FFmpeg (LGPL v2.1).
+</footer>
+
+<script src="js/config.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
