@@ -23,3 +23,6 @@ Pyodide (+ Pillow), ffmpeg core (~30 MB, only for Vocal Split) and JSZip. Change
 
 ## Limits
 The mod is held in memory (the page only loads the folders needed for the options you choose), so very large mods may be slow on low-RAM devices. File names are case-sensitive here, unlike on Windows.
+
+## Lua → HXC scripts
+The "Scripts" option converts Psych Lua (`scripts/`, `stages/`, `data/<song>/`, `custom_events/`, `custom_notetypes/`) into V-Slice classes under `scripts/{modules,stages,songs,events,notekinds}`. The transpiler is [V-Script](https://github.com/BrenninhoTools/V-Converter) (C++, MIT, vendored in `native/v-script`) compiled to WebAssembly by `tools/build_vscript_wasm.sh` (needs Emscripten; the Pages workflow runs it). `py/src/tools/ScriptConvert.py` decides class names, folders and imports. When Scripts is enabled the stage Lua is converted as a script instead of being folded into the stage JSON props, so sprites are not created twice.

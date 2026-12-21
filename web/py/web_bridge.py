@@ -17,7 +17,7 @@ def _merge(base, extra):
     return base
 
 
-def run(mod_dir, out_dir, options_json, log_callback):
+def run(mod_dir, out_dir, options_json, log_callback, vscript=None):
     """
     Converts the Psych Engine mod in `mod_dir` into `out_dir/<mod name>/`.
 
@@ -31,6 +31,7 @@ def run(mod_dir, out_dir, options_json, log_callback):
     # Same shape the desktop window built: start from the defaults, apply the user's choices.
     options = _merge(copy.deepcopy(Constants.DEFAULT_OPTIONS), json.loads(options_json))
 
+    main.vscript = vscript
     try:
         main.convert(mod_dir, out_dir, options)
     except Exception:

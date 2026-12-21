@@ -25,6 +25,7 @@ DEFAULT_OPTIONS = {
     'titles': False
   },
   'stages': False,
+  'scripts': False,
   'modpack_meta': False,
   'images': False
 }
