@@ -7,11 +7,20 @@ src="$here/native/v-script"
 out="$here/vendor/vscript"
 mkdir -p "$out"
 
-objs=()
-for f in "$src"/src/*.cpp; do objs+=("$f"); done
+obj="$(mktemp -d)"
+trap 'rm -rf "$obj"' EXIT
 
-emcc -std=c++17 -O2 -fexceptions -I"$src/src" -I"$src/include" \
-  "${objs[@]}" "$src/src/Miniz.c" \
+# Miniz is C: it must not get -std=c++17, so it is compiled on its own.
+emcc -O2 -c "$src/src/Miniz.c" -o "$obj/Miniz.o"
+
+objs=("$obj/Miniz.o")
+for f in "$src"/src/*.cpp; do
+  o="$obj/$(basename "$f" .cpp).o"
+  emcc -std=c++17 -O2 -fexceptions -I"$src/src" -I"$src/include" -c "$f" -o "$o"
+  objs+=("$o")
+done
+
+emcc -O2 -fexceptions "${objs[@]}" \
   -sMODULARIZE=1 -sEXPORT_NAME=createVScript -sENVIRONMENT=web \
   -sALLOW_MEMORY_GROWTH=1 -sSINGLE_FILE=1 \
   -sEXPORTED_FUNCTIONS=_vscript_version,_vscript_convert_lua,_vscript_fix_lua,_vscript_free,_malloc,_free \
