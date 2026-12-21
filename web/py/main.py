@@ -769,7 +769,7 @@ def convert(psych_mod_folder, result_folder, options):
         #            logging.error(f"Couldn't generate week image to {modFoldername}/{baseLevels}: {e}")
 
     # See if stages was selected
-    if options.get('stages', False):
+    if options.get('stages', False) or options.get('scripts', False):  # a converted Stage script needs its data/stages JSON
         logging.info('Converting stages...')
 
         # Get the paths to stages
