@@ -114,7 +114,7 @@ async function fromDrop(items) {
 }
 
 // ---------- options ----------
-const IDS = ['charts', 'events', 'songs', 'insts', 'voices', 'vocalsplit', 'music', 'sounds', 'chars', 'icons', 'jsons', 'charassets', 'weeks', 'props', 'titles', 'levels', 'stages', 'meta', 'images'];
+const IDS = ['charts', 'events', 'songs', 'insts', 'voices', 'vocalsplit', 'music', 'sounds', 'chars', 'icons', 'jsons', 'charassets', 'weeks', 'props', 'titles', 'levels', 'stages', 'scripts', 'meta', 'images'];
 const cb = Object.fromEntries(IDS.map((id) => [id, $(id)]));
 const GROUPS = { charts: ['events'], songs: ['insts', 'voices', 'vocalsplit', 'music', 'sounds'], chars: ['icons', 'jsons', 'charassets'], weeks: ['props', 'titles', 'levels'] };
 
@@ -141,7 +141,7 @@ function syncGroups() {
 }
 function collectOptions() {
   const v = (id) => cb[id].checked;
-  const o = { charts: { songs: v('charts') }, stages: v('stages'), modpack_meta: v('meta'), images: v('images') };
+  const o = { charts: { songs: v('charts') }, stages: v('stages'), scripts: v('scripts'), modpack_meta: v('meta'), images: v('images') };
   if (v('charts')) o.charts.events = v('events');
   if (v('songs')) o.songs = { inst: v('insts'), voices: v('voices'), split: v('vocalsplit'), music: v('music'), sounds: v('sounds') };
   if (v('chars')) o.characters = { json: v('jsons'), icons: v('icons'), assets: v('charassets') };
@@ -155,6 +155,7 @@ function neededTopDirs(o) {
   if (o.characters) { s.add('characters'); s.add('images'); }
   if (o.weeks) { s.add('weeks'); s.add('images'); }
   if (o.stages) s.add('stages');
+  if (o.scripts) ['scripts', 'stages', 'data', 'custom_events', 'custom_notetypes'].forEach((d) => s.add(d));
   if (o.images) s.add('images');
   return s;
 }
@@ -207,6 +208,28 @@ async function runSplitJobs(jobs) {
   }
 }
 
+// ---------- V-Script (Lua -> HScript, WebAssembly) ----------
+async function getVScript() {
+  if (state.vscript !== undefined) return state.vscript;
+  try {
+    setStatus('Loading script converter…');
+    await loadScript(CFG.vscriptUrl);
+    const m = await createVScript();
+    const call = (fn, text, optsJson) => {
+      const ptr = m.ccall(fn, 'number', ['string', 'string'], [text, optsJson]);
+      const out = m.UTF8ToString(ptr);
+      m._vscript_free(ptr);
+      return out;
+    };
+    state.vscript = call;
+  } catch (e) {
+    console.error(e);
+    addLog('WARNING', 'The script converter (V-Script WebAssembly) could not be loaded: ' + (e?.message || e));
+    state.vscript = null;
+  }
+  return state.vscript;
+}
+
 // ---------- convert ----------
 function listFiles(py, dir, base = dir) {
   const out = [];
@@ -243,7 +266,9 @@ async function convert() {
 
     setStatus('Converting…');
     await new Promise((r) => setTimeout(r)); // let the UI paint; Python runs on the main thread
-    const jobs = JSON.parse(state.bridge.run(inDir, outDir, JSON.stringify(options), addLog));
+    const vscript = options.scripts ? await getVScript() : null;
+    setStatus('Converting…');
+    const jobs = JSON.parse(state.bridge.run(inDir, outDir, JSON.stringify(options), addLog, vscript));
     if (jobs.length) await runSplitJobs(jobs);
 
     setStatus('Packing zip…');

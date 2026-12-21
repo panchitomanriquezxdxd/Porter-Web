@@ -9,7 +9,7 @@ from PIL import Image
 
 from src import Constants, FileContents, files, Utils
 
-from src.tools import StageLuaParse, StageTool, VocalSplit, WeekTools
+from src.tools import ScriptConvert, StageLuaParse, StageTool, VocalSplit, WeekTools
 from src.tools import ModConvertTools as ModTools
 
 from src.tools.CharacterTools import CharacterObject
@@ -24,6 +24,8 @@ characterMap = {
 # Vocal Split jobs for the browser: audio is processed by ffmpeg.wasm on the JS side
 # once convert() has finished, see web_bridge.py and VocalSplit.py.
 splitJobs = []
+# Set by web_bridge.run: callable(function, text, options_json) -> json text (V-Script, WebAssembly) or None
+vscript = None
 vocalSplitMasterToggle = True
 
 def folderMake(folder_path:str):
@@ -798,7 +800,7 @@ def convert(psych_mod_folder, result_folder, options):
             luaProps = []
 
             # Check if the lua file exists
-            if Path(stageLua).exists():
+            if Path(stageLua).exists() and not (options.get('scripts') and vscript):
                 logging.info(f'Parsing {stageLua} and attempting to extract methods and calls')
 
                 # Try except to avoid any errors
@@ -814,6 +816,14 @@ def convert(psych_mod_folder, result_folder, options):
             # Save the stage JSON as a JSON.
             stageJSONConverted = json.dumps(StageTool.convert(stageJSON, Path(asset).name, luaProps), indent=4)
             open(assetPath, 'w').write(stageJSONConverted)
+
+    # Lua scripts -> V-Slice HScript (.hxc)
+    if options.get('scripts'):
+        logging.info('Converting scripts...')
+        try:
+            ScriptConvert.convert(modName, f'{result_folder}/{modFoldername}', vscript)
+        except Exception as e:
+            logging.error(f'Script conversion failed: {e}')
 
     # Check if the user selected images
     if options.get('images'): # Images include XMLs
